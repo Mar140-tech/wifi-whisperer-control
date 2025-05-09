@@ -1,58 +1,49 @@
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { WiFiStatusCard } from "./WiFiStatusCard";
-import { ConnectedDevicesCard } from "./ConnectedDevicesCard";
-import { NetworkDetailsCard } from "./NetworkDetailsCard";
-import { NetworkScanCard } from "./NetworkScanCard";
-import { SpeedTestCard } from "./SpeedTestCard";
-import { SetupWizardCard } from "./SetupWizardCard";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { TabsList } from "./tabs/TabsList";
+import { StatusTab } from "./tabs/StatusTab";
+import { DevicesTab } from "./tabs/DevicesTab";
+import { NetworkTab } from "./tabs/NetworkTab";
+import { ScanTab } from "./tabs/ScanTab";
+import { SpeedTestTab } from "./tabs/SpeedTestTab";
+import { SetupTab } from "./tabs/SetupTab";
 
 export const WiFiDashboard = () => {
+  const tabs = [
+    { value: "status", label: "Status" },
+    { value: "devices", label: "Devices" },
+    { value: "network", label: "Network" },
+    { value: "scan", label: "Scan" },
+    { value: "speedtest", label: "Speed Test" },
+    { value: "setup", label: "Setup" },
+  ];
+
   return (
     <Tabs defaultValue="status" className="w-full">
-      <TabsList className="grid grid-cols-3 md:grid-cols-6 mb-4">
-        <TabsTrigger value="status">Status</TabsTrigger>
-        <TabsTrigger value="devices">Devices</TabsTrigger>
-        <TabsTrigger value="network">Network</TabsTrigger>
-        <TabsTrigger value="scan">Scan</TabsTrigger>
-        <TabsTrigger value="speedtest">Speed Test</TabsTrigger>
-        <TabsTrigger value="setup">Setup</TabsTrigger>
-      </TabsList>
+      <TabsList tabs={tabs} />
       
       <TabsContent value="status" className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
-          <WiFiStatusCard />
-        </div>
+        <StatusTab />
       </TabsContent>
       
       <TabsContent value="devices" className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
-          <ConnectedDevicesCard />
-        </div>
+        <DevicesTab />
       </TabsContent>
       
       <TabsContent value="network" className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
-          <NetworkDetailsCard />
-        </div>
+        <NetworkTab />
       </TabsContent>
       
       <TabsContent value="scan" className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
-          <NetworkScanCard />
-        </div>
+        <ScanTab />
       </TabsContent>
       
       <TabsContent value="speedtest" className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
-          <SpeedTestCard />
-        </div>
+        <SpeedTestTab />
       </TabsContent>
       
       <TabsContent value="setup" className="space-y-6">
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
-          <SetupWizardCard />
-        </div>
+        <SetupTab />
       </TabsContent>
     </Tabs>
   );
