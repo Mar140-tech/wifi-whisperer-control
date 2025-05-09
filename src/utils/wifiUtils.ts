@@ -26,6 +26,35 @@ export interface NetworkDetails {
   dns: string[];
 }
 
+export interface NetworkInfo {
+  ssid: string;
+  bssid: string;
+  signalStrength: SignalStrength;
+  secure: boolean;
+  securityType: string;
+  channel: number;
+  frequency: string;
+}
+
+export interface SpeedTestResult {
+  download: number;
+  upload: number;
+  ping: number;
+  timestamp: Date;
+}
+
+export interface NetworkConfig {
+  ssid: string;
+  password: string;
+  securityType: string;
+  channel: string;
+  ipConfig: string;
+  ipAddress: string;
+  gateway: string;
+  primaryDns: string;
+  secondaryDns: string;
+}
+
 interface WiFiState {
   status: WiFiStatus;
   signalStrength: SignalStrength;
@@ -33,9 +62,14 @@ interface WiFiState {
   enabled: boolean;
   connectedDevices: ConnectedDevice[];
   networkDetails: NetworkDetails;
+  availableNetworks: NetworkInfo[];
+  speedTestResults: SpeedTestResult | null;
   toggleWiFi: () => void;
   connectToNetwork: (ssid: string) => void;
   disconnectDevice: (deviceId: string) => void;
+  scanNetworks: () => Promise<void>;
+  runSpeedTest: () => Promise<void>;
+  configureNetwork: (config: NetworkConfig) => Promise<void>;
 }
 
 // Mock data
@@ -76,6 +110,55 @@ const mockNetworkDetails: NetworkDetails = {
   dns: ['8.8.8.8', '8.8.4.4'],
 };
 
+// Mock available networks
+const mockAvailableNetworks: NetworkInfo[] = [
+  {
+    ssid: 'HomeNetwork',
+    bssid: '00:11:22:33:44:55',
+    signalStrength: 'high',
+    secure: true,
+    securityType: 'WPA2-PSK',
+    channel: 6,
+    frequency: '2.4 GHz',
+  },
+  {
+    ssid: 'Neighbor_WiFi',
+    bssid: 'AA:BB:CC:DD:EE:FF',
+    signalStrength: 'medium',
+    secure: true,
+    securityType: 'WPA2-PSK',
+    channel: 1,
+    frequency: '2.4 GHz',
+  },
+  {
+    ssid: 'Coffee Shop',
+    bssid: '11:22:33:44:55:66',
+    signalStrength: 'low',
+    secure: false,
+    securityType: 'None',
+    channel: 11,
+    frequency: '2.4 GHz',
+  },
+  {
+    ssid: 'Guest_5G',
+    bssid: '66:77:88:99:AA:BB',
+    signalStrength: 'medium',
+    secure: true,
+    securityType: 'WPA3-PSK',
+    channel: 36,
+    frequency: '5 GHz',
+  },
+  {
+    ssid: 'Office_Network',
+    bssid: 'CC:DD:EE:FF:00:11',
+    signalStrength: 'high',
+    secure: true,
+    securityType: 'WPA2-Enterprise',
+    channel: 40,
+    frequency: '5 GHz',
+  },
+];
+
 export const useWiFiStore = create<WiFiState>((set, get) => ({
   status: 'connected',
   signalStrength: 'high',
@@ -83,6 +166,8 @@ export const useWiFiStore = create<WiFiState>((set, get) => ({
   enabled: true,
   connectedDevices: mockDevices,
   networkDetails: mockNetworkDetails,
+  availableNetworks: [],
+  speedTestResults: null,
   
   toggleWiFi: () => {
     const currentlyEnabled = get().enabled;
@@ -124,4 +209,60 @@ export const useWiFiStore = create<WiFiState>((set, get) => ({
       connectedDevices: get().connectedDevices.filter(device => device.id !== deviceId),
     });
   },
+
+  // New functions below
+  scanNetworks: async () => {
+    // Simulate network scanning delay
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        set({ availableNetworks: mockAvailableNetworks });
+        resolve();
+      }, 3000);
+    });
+  },
+
+  runSpeedTest: async () => {
+    // Simulate speed test
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const download = Math.floor(Math.random() * 80) + 20; // 20-100 Mbps
+        const upload = Math.floor(Math.random() * 30) + 10; // 10-40 Mbps
+        const ping = Math.floor(Math.random() * 30) + 5; // 5-35 ms
+        
+        set({ 
+          speedTestResults: {
+            download,
+            upload,
+            ping,
+            timestamp: new Date()
+          }
+        });
+        resolve();
+      }, 5000);
+    });
+  },
+
+  configureNetwork: async (config: NetworkConfig) => {
+    // Simulate network configuration
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        // Update network details based on configuration
+        set({
+          networkDetails: {
+            ssid: config.ssid,
+            securityType: config.securityType.toUpperCase(),
+            channel: parseInt(config.channel),
+            frequency: parseInt(config.channel) > 14 ? "5 GHz" : "2.4 GHz",
+            ipAddress: config.ipConfig === 'static' ? config.ipAddress : '192.168.1.100',
+            gateway: config.ipConfig === 'static' ? config.gateway : '192.168.1.1',
+            dns: [config.primaryDns, config.secondaryDns]
+          },
+          networkName: config.ssid,
+          status: 'connected',
+          signalStrength: 'high'
+        });
+        resolve();
+      }, 2000);
+    });
+  }
 }));
