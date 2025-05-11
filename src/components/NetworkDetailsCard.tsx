@@ -1,10 +1,13 @@
 
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useWiFiStore } from "@/utils/wifiUtils";
+import { EditNetworkPanel } from "./EditNetworkPanel";
 
 export const NetworkDetailsCard = () => {
   const { networkDetails } = useWiFiStore();
+  const [isEditPanelOpen, setIsEditPanelOpen] = useState(false);
 
   return (
     <Card>
@@ -61,8 +64,14 @@ export const NetworkDetailsCard = () => {
       </CardContent>
       <CardFooter className="flex justify-between">
         <Button variant="outline">Refresh</Button>
-        <Button>Configure Network</Button>
+        <Button onClick={() => setIsEditPanelOpen(true)}>Configure Network</Button>
       </CardFooter>
+
+      <EditNetworkPanel
+        open={isEditPanelOpen}
+        onOpenChange={setIsEditPanelOpen}
+        networkDetails={networkDetails}
+      />
     </Card>
   );
 };
